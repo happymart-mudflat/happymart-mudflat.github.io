@@ -2,12 +2,14 @@ name: 물때 자동 갱신
 on:
   schedule:
     - cron: "10 19 * * *"   # 매일 한국 시간 새벽 4시 10분
+    - cron: "40 1 * * *"    # 오전 10시 40분에 한 번 더 (새벽에 실패했을 때 대비)
   workflow_dispatch: {}      # 필요할 때 수동 실행
 permissions:
   contents: write
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,4 +25,5 @@ jobs:
           git config user.email "tide-bot@users.noreply.github.com"
           git add index.html
           git diff --cached --quiet || git commit -m "물때 갱신 $(TZ=Asia/Seoul date +%F)"
+          git pull --rebase
           git push
